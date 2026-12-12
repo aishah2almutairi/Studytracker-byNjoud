@@ -1,1 +1,1 @@
-# Study-tracker-by-Njoud
+# Studytracker-byNjoud
