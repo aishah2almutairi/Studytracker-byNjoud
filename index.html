@@ -68,6 +68,14 @@ li.done .tn{text-decoration:line-through;text-decoration-color:var(--pen);text-d
 @media (max-width:900px){.layout{grid-template-columns:minmax(0,1fr);gap:0}.left{display:contents}.tasks{order:1;position:static;margin-bottom:16px}#app{order:2}#tl{max-height:34vh}}
 :root[data-theme="dark"] #tl li{background:var(--base)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #tl li{background:var(--base)}}
+.bkp{max-width:420px;margin:10px auto 0;padding:12px;border-radius:16px;background:var(--card);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);text-align:left;box-shadow:0 4px 16px rgba(120,70,90,.12)}
+.bkp[hidden]{display:none}
+.bkp p{margin:0 0 8px;font-size:.78rem;color:var(--sub)}
+.bkp textarea{width:100%;height:90px;font:inherit;font-size:.72rem;color:var(--ink);background:var(--box);border:1.5px solid var(--line);border-radius:10px;padding:8px;resize:vertical}
+.bb{display:flex;gap:6px;margin-top:8px}
+.bb button{flex:1;font:inherit;font-size:.8rem;font-weight:700;color:#fff;border:none;border-radius:12px;padding:7px;cursor:pointer;background:linear-gradient(135deg,#f4a9bf,#c9a8e8)}
+.bb button#bx{background:var(--box);color:var(--ink);border:1.5px solid var(--line)}
+.bm{font-size:.76rem;color:var(--sub);margin-top:6px;min-height:1em}
 </style>
 </head>
 <body>
@@ -78,7 +86,8 @@ li.done .tn{text-decoration:line-through;text-decoration-color:var(--pen);text-d
 <div class="legend"><span><i style="background:#e8a3b8"></i>Pre-midterm (darker)</span><span><i style="background:#f8d6e0"></i>Post-midterm (lighter)</span></div>
 <div class="bar"><b id="pb"></b></div>
 <div class="stat" id="st"></div>
-<button class="reset" id="rs">Reset all</button>
+<button class="reset" id="rs">Reset all</button> <button class="reset" id="bk">Backup / Restore</button>
+<div class="bkp" id="bp" hidden><p>Copy this text and keep it in Notes. To restore, paste it back here and tap Restore.</p><textarea id="bt" spellcheck="false"></textarea><div class="bb"><button type="button" id="bc">Copy</button><button type="button" id="br">Restore</button><button type="button" id="bx">Close</button></div><div class="bm" id="bm"></div></div>
 </header>
 <div class="layout"><div class="left">
 <div id="app"></div>
@@ -162,6 +171,20 @@ document.getElementById('tl').addEventListener('click',e=>{
   if(b.dataset.a==='rm')S.tasks=L.filter(k=>k.id!==b.dataset.k);
   else L.forEach(k=>{if(k.id===b.dataset.k)k.d=k.d?0:1});
   save();renderTasks();
+});
+const bp=document.getElementById('bp'),bt=document.getElementById('bt'),bm=document.getElementById('bm');
+document.getElementById('bk').addEventListener('click',()=>{bp.hidden=!bp.hidden;if(!bp.hidden){bt.value=JSON.stringify(S);bm.textContent=''}});
+document.getElementById('bx').addEventListener('click',()=>{bp.hidden=true});
+document.getElementById('bc').addEventListener('click',async()=>{
+  bt.value=JSON.stringify(S);bt.focus();bt.select();
+  try{await navigator.clipboard.writeText(bt.value);bm.textContent='Copied. Paste it in Notes.'}catch(e){try{document.execCommand('copy');bm.textContent='Copied. Paste it in Notes.'}catch(e2){bm.textContent='Select the text and copy it manually.'}}
+});
+document.getElementById('br').addEventListener('click',()=>{
+  try{
+    const o=JSON.parse(bt.value.trim());
+    if(!o||typeof o!=='object'||Array.isArray(o))throw 0;
+    S=o;save();build();bm.textContent='Restored.';
+  }catch(e){bm.textContent='That text is not a valid backup.'}
 });
 build();
 </script>
